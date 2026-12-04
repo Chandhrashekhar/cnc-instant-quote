@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+	color-scheme: light;
+	--ink: #1d2922;
+	--muted: #748078;
+	--line: #e0e6e1;
+	--surface: #fff;
+	--green: #187b56;
+	--red: #b4453b;
+	font-family: 'DM Sans', sans-serif;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	background: #f4f6f3;
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 18% 0%, #fbfcfa 0, transparent 38%), #f4f6f3; color: var(--ink); }
+button, input, select { font: inherit; }
+button:focus-visible { outline: 3px solid rgba(24,123,86,.32); outline-offset: 2px; }

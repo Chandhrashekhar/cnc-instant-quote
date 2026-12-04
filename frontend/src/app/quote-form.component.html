@@ -1,0 +1,100 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Moduform quote desk home">
+      <span class="brand-mark">M</span>
+      <span class="brand-name">MODUFORM <small>QUOTE DESK</small></span>
+    </a>
+    <div class="topbar-status"><span class="live-dot"></span> CNC PRICING <span class="status-divider"></span> USD</div>
+  </header>
+
+  <main class="main-content">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">INSTANT PART ESTIMATE <span>01 / 01</span></p>
+        <h1>Configure your part</h1>
+        <p class="heading-copy">Set your material, dimensions and quantity to compare delivery options.</p>
+      </div>
+      <div class="catalog-note"><span class="catalog-mark">6</span><span>Precision-machined<br>to your specifications</span></div>
+    </section>
+
+    <p *ngIf="catalogError" class="notice notice-error" role="alert">{{ catalogError }}</p>
+
+    <div class="workspace" *ngIf="!catalogError">
+      <form class="configuration" [formGroup]="quoteForm" novalidate>
+        <section class="form-section">
+          <div class="section-title"><span>01</span><h2>Part specifications</h2></div>
+          <label class="field-label" for="material">Material</label>
+          <select id="material" formControlName="material" [attr.aria-invalid]="!!fieldMessage('material')">
+            <option *ngFor="let material of catalog?.materials" [value]="material.code">{{ material.name }}</option>
+          </select>
+          <p *ngIf="fieldMessage('material')" class="field-error" role="alert">{{ fieldMessage('material') }}</p>
+        </section>
+
+        <section class="form-section dimensions-section">
+          <div class="section-title"><span>02</span><h2>Finished dimensions</h2><span class="unit-label">MILLIMETRES</span></div>
+          <div class="dimension-grid">
+            <label class="dimension-field" for="length">
+              <span>Length <span class="dimension-unit">mm</span></span>
+              <span class="input-wrap"><input id="length" type="number" min="0.01" [max]="catalog?.maxDimensionsMm?.length ?? null" step="any" formControlName="length" [attr.aria-invalid]="!!fieldMessage('length')"></span>
+              <span class="field-error">{{ fieldMessage('length') || ' ' }}</span>
+            </label>
+            <label class="dimension-field" for="width">
+              <span>Width <span class="dimension-unit">mm</span></span>
+              <span class="input-wrap"><input id="width" type="number" min="0.01" [max]="catalog?.maxDimensionsMm?.width ?? null" step="any" formControlName="width" [attr.aria-invalid]="!!fieldMessage('width')"></span>
+              <span class="field-error">{{ fieldMessage('width') || ' ' }}</span>
+            </label>
+            <label class="dimension-field" for="height">
+              <span>Height <span class="dimension-unit">mm</span></span>
+              <span class="input-wrap"><input id="height" type="number" min="0.01" [max]="catalog?.maxDimensionsMm?.height ?? null" step="any" formControlName="height" [attr.aria-invalid]="!!fieldMessage('height')"></span>
+              <span class="field-error">{{ fieldMessage('height') || ' ' }}</span>
+            </label>
+          </div>
+          <p class="helper-text" *ngIf="catalog">Maximum envelope: {{ catalog.maxDimensionsMm.length }} × {{ catalog.maxDimensionsMm.width }} × {{ catalog.maxDimensionsMm.height }} mm</p>
+        </section>
+
+        <section class="form-section quantity-section">
+          <div class="section-title"><span>03</span><h2>Order quantity</h2></div>
+          <label class="field-label" for="quantity">Number of parts</label>
+          <div class="quantity-wrap"><input id="quantity" type="number" min="1" step="1" formControlName="quantity" [attr.aria-invalid]="!!fieldMessage('quantity')"><span>pcs</span></div>
+          <p *ngIf="fieldMessage('quantity')" class="field-error" role="alert">{{ fieldMessage('quantity') }}</p>
+        </section>
+        <p class="form-footnote"><span aria-hidden="true">i</span> Pricing uses bounding-box volume. Final dimensions are subject to manufacturability review.</p>
+      </form>
+
+      <section class="pricing" aria-labelledby="pricing-title">
+        <div class="pricing-heading">
+          <div><p class="eyebrow">YOUR ESTIMATE</p><h2 id="pricing-title">Choose a lead time</h2></div>
+          <span class="live-label"><span class="live-dot"></span> LIVE</span>
+        </div>
+
+        <p *ngIf="quoteState === 'waiting' || quoteState === 'loading'" class="quote-status" role="status">{{ quoteState === 'waiting' ? 'Updating estimate…' : 'Calculating your prices…' }}</p>
+        <p *ngIf="quoteState === 'idle' && quoteForm.invalid" class="quote-status">Correct the highlighted values to see pricing.</p>
+        <p *ngIf="quoteError" class="notice notice-error" role="alert">{{ quoteError }}</p>
+
+        <div class="rate-grid" *ngIf="quotes.length">
+          <button *ngFor="let quote of quotes" type="button" class="rate-option" [class.selected]="quote.code === selectedQuoteCode" [attr.aria-pressed]="quote.code === selectedQuoteCode" (click)="selectQuote(quote)">
+            <span class="rate-topline"><span>{{ quote.name }}</span><span class="radio-dot"></span></span>
+            <strong>{{ quote.total | currency:'USD':'symbol':'1.2-2' }}</strong>
+            <span class="unit-price">{{ quote.unitPrice | currency:'USD':'symbol':'1.2-2' }} / part</span>
+            <span class="delivery">Arrives {{ deliveryDate(quote.deliveryDays) | date:'MMM d, y' }} <span>· {{ quote.deliveryDays }} days</span></span>
+          </button>
+        </div>
+
+        <div *ngIf="selectedQuote as selected" class="breakdown">
+          <div class="breakdown-heading"><div><p class="eyebrow">PRICE BREAKDOWN</p><h3>{{ selected.name }} delivery</h3></div><span class="delivery-chip">{{ selected.deliveryDays }} days</span></div>
+          <div class="breakdown-rows">
+            <div class="breakdown-row" *ngFor="let line of selected.lines"><span>{{ line.label }}</span><span>{{ line.amount | currency:'USD':'symbol':'1.2-2' }}</span></div>
+          </div>
+          <div class="breakdown-total"><span>Order total</span><strong>{{ selected.total | currency:'USD':'symbol':'1.2-2' }}</strong></div>
+          <p class="breakdown-unit">{{ selected.unitPrice | currency:'USD':'symbol':'1.2-2' }} per part, including setup</p>
+        </div>
+
+        <div *ngIf="!quotes.length && quoteState !== 'waiting' && quoteState !== 'loading' && quoteState !== 'error' && quoteForm.valid" class="empty-prices">
+          <span class="empty-mark">$</span><p>Your lead-time prices will appear here.</p>
+        </div>
+        <p class="pricing-footnote" *ngIf="quotes.length">Estimate in USD. Delivery dates are calendar days from today.</p>
+      </section>
+    </div>
+    <footer class="page-footer"><span>MODUFORM MANUFACTURING</span><span>Made to fit. Priced to plan.</span></footer>
+  </main>
+</div>
