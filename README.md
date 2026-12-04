@@ -13,10 +13,10 @@ From the repository root, create and activate a virtual environment, then instal
 
 ```powershell
 cd backend
-py -m venv .venv
+py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
-py -m uvicorn app.main:app --reload
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload
 ```
 
 The API listens on `http://localhost:8000`. Interactive API documentation is at `http://localhost:8000/docs`.
@@ -27,7 +27,7 @@ In a second terminal, from the repository root:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
@@ -39,7 +39,8 @@ Run the API tests from `backend`:
 
 ```powershell
 cd backend
-py -m pytest tests -q
+.venv\Scripts\Activate.ps1
+python -m pytest tests -q
 ```
 
 Run Angular unit tests and a production build from `frontend`:
